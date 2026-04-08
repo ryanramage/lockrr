@@ -27,6 +27,7 @@ const lockrr = command(
   'lockrr',
   summary('lockrr password and secret manager'),
   description('A supergenpass compatible password generator with associated p2p storage.'),
+  flag('--console', 'output password to console (no clipboard)'),
   flag('--profile [profile]', 'isolated profile like "work", "school". Can be used with all modes.'),
   flag('--nohttp', 'dont start the http server will disable chrome extension support'),
   flag('--token', 'regnerate the http token'),
@@ -267,8 +268,11 @@ async function handleRetrieveMode (autopass, domain, password) {
     console.log('')
     console.log(opts)
   }
-  await toClipboard(final)
-  console.log('✅ password copied to clipboard 📝\n')
+  if (lockrr.flags.console) console.log(final)
+  else {
+    await toClipboard(final)
+    console.log('✅ password copied to clipboard 📝\n')
+  }
 }
 
 function getDomainEntries (autopass, domain, password) {
