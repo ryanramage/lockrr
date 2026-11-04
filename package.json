@@ -35,5 +35,8 @@
   "pear": {
     "name": "lockrr",
     "type": "terminal"
+  },
+  "overrides": {
+    "hyperbee": "2.26.5"
   }
 }

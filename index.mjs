@@ -42,9 +42,9 @@ const lockrr = command(
   // flag('--removeSubdomains [removeSubdomains]', 'remove subdomains from the hostname before generating the password [options mode]'),
   flag('--secret [secret]', 'A secret password to be appended to the master password before generating the password [options mode]'),
   flag('--suffix [suffix]', 'A string added to the end of the generated password. Useful to satisfy password requirements [options mode]'),
-  arg('<url>', 'the domain/url to store or retrieve secrets for'),
-  arg('<key>', 'when in store mode, a key to store like "email"'),
-  arg('<value>', 'when in store mode, the value for the key, like "bob@gmail.com"'),
+  arg('[url]', 'the domain/url to store or retrieve secrets for'),
+  arg('[key]', 'when in store mode, a key to store like "email"'),
+  arg('[value]', 'when in store mode, the value for the key, like "bob@gmail.com"'),
   async () => {
     if (lockrr.flags.token) {
       const autopass = await getAutopass(lockrr.flags.profile)
@@ -55,9 +55,9 @@ const lockrr = command(
     }
     if (lockrr.flags.invite) {
       await handleInviteMode(lockrr.flags.profile)
-    } if (lockrr.flags.totp) {
+    } else if (lockrr.flags.totp) {
       await handleTOTPMode(lockrr)
-    } if (lockrr.flags.totpsecret) {
+    } else if (lockrr.flags.totpsecret) {
       await handleTOTPSecretMode(lockrr)
     } else if (lockrr.flags.accept) {
       await handleAcceptMode(lockrr.flags.accept, lockrr.flags.profile)
@@ -152,7 +152,7 @@ async function handleOptionsMode (lockrr) {
 
 async function handlePasswordMode (lockrr) {
   const autopass = await getAutopass(lockrr.flags.profile)
-  if (!lockrr.flags.http) {
+  if (!lockrr.flags.nohttp) {
     await startHttpServer(autopass)
   }
   const password = await getPassword()
@@ -392,7 +392,8 @@ function getPassword (prompt) {
 
 function toClipboard (text) {
   return new Promise((resolve, reject) => {
-    const proc = spawn(clipboard(), {
+    const [cmd, args] = clipboard()
+    const proc = spawn(cmd, args, {
       stdio: ['pipe', 'ignore', 'ignore']
     })
     proc.on('error', reject)
@@ -405,13 +406,14 @@ function toClipboard (text) {
 function clipboard () {
   switch (process.platform) {
     case 'darwin':
-      return 'pbcopy'
+      return ['pbcopy', []]
     case 'win32':
-      return 'clip'
+      return ['clip', []]
     case 'linux':
-      return 'xclip -selection clipboard'
+      if (env.WAYLAND_DISPLAY) return ['wl-copy', []]
+      return ['xclip', ['-selection', 'clipboard']]
     case 'android':
-      return 'termux-clipboard-set'
+      return ['termux-clipboard-set', []]
     default:
       throw new Error(`Unsupported platform: ${process.platform}`)
   }
